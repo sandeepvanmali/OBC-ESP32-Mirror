@@ -36,3 +36,32 @@ constexpr uint32_t FIFO_CAPACITY = 72u * 1024;
 static_assert(FIFO_CAPACITY >= 65535u + 3);
 constexpr uint32_t FIFO_WIRE_MS = (FIFO_CAPACITY * 10000u + UART_BAUD - 1) / UART_BAUD;
 constexpr uint32_t SPACE_WAIT_MS = FIFO_WIRE_MS * 2 + 1000;
+
+// Optional WS2812B display. The paced trace is available only in Mode A.
+#ifndef OBC_LEDS
+#define OBC_LEDS 0
+#endif
+#ifndef OBC_LED_DEMO
+#define OBC_LED_DEMO 0
+#endif
+#ifndef OBC_LED_SERPENTINE
+#define OBC_LED_SERPENTINE 0
+#endif
+#ifndef OBC_LED_BRIGHTNESS
+#define OBC_LED_BRIGHTNESS 32
+#endif
+#ifndef OBC_LED_HZ
+#define OBC_LED_HZ 50
+#endif
+#ifndef OBC_LED_EVENT_MS
+#define OBC_LED_EVENT_MS 160
+#endif
+static_assert(OBC_LEDS == 0 || OBC_LEDS == 1);
+static_assert(OBC_LED_SERPENTINE == 0 || OBC_LED_SERPENTINE == 1);
+static_assert(OBC_LED_DEMO == 0 || (OBC_LED_DEMO == 1 && OBC_LEDS && OBC_MODE == MODE_A),
+              "Paced LED trace requires Mode A with LEDs enabled");
+static_assert(OBC_LED_BRIGHTNESS >= 0 && OBC_LED_BRIGHTNESS <= 255);
+static_assert(OBC_LED_HZ >= 10 && OBC_LED_HZ <= 100);
+constexpr uint32_t LED_FRAME_MS = (1000 + OBC_LED_HZ - 1) / OBC_LED_HZ;
+static_assert(OBC_LED_EVENT_MS >= 4 * LED_FRAME_MS && OBC_LED_EVENT_MS <= 2000,
+              "Choose at least four display frames per event, up to 2000 ms");

@@ -6,6 +6,10 @@ A classic ESP32 runs the Arduino GIGA R1 master's compact protocol, channel sche
 
 [Measured results](docs/results.md) · [Source compatibility matrix](docs/compatibility.md) · [Wiring and hardware procedure](docs/wiring.md)
 
+## Optional 4 × 4 activity display
+
+The [LED guide](docs/led-display.md) covers GPIO33 wiring, mapping, colours, the paced Mode A walkthrough and memory results. The display defaults to **off**. The original [physical results](docs/results.md) apply to baseline `b59f7dd`. The LED feature has desktop and compile checks only.
+
 ## Choose a mode
 
 | Mode | Source | Output | What to do |
@@ -46,7 +50,7 @@ Confirm the intended classic ESP32 before writing firmware. The test device repo
 
 ## Terminal tests and builds
 
-The self-contained suite compiles production C++ sources, passes Mode D wire bytes to the Python tests and uses temporary build directories.
+The self-contained suite runs the production C++ and Python receiver tests with LEDs off and on, compares the binary records and tests the LED mappings, event trace and pulses. It uses temporary build directories.
 
 ```sh
 sh OBC_PC_TEST/run.sh

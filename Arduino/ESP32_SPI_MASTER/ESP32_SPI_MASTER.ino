@@ -4,6 +4,7 @@
 #include "src/scheduler.h"
 #include "src/simulation.h"
 #include "esp32_io.h"
+#include "activity_rmt.h"
 
 constexpr bool SIMULATED = OBC_MODE == MODE_A || OBC_MODE == MODE_D;
 constexpr bool CAPTURE = OBC_MODE == MODE_C || OBC_MODE == MODE_D;
@@ -19,8 +20,20 @@ static uint64_t positions[4][4];
 static uint8_t checkSlave, checkChannel;
 static uint32_t checkIndex;
 
+static void markUartFault() {
+#if OBC_LEDS
+    // UART failure concerns the entire active capture.
+    for (uint8_t s = 0; s < ACTIVE; ++s)
+        for (uint8_t c = 0; c < CHANNELS_PER_SLAVE; ++c)
+            activity::post(s, c, activity::Phase::Failed);
+#endif
+}
+
 static void fail(Fault reason) {
-    if (!fault) fault = reason;
+    if (!fault) {
+        fault = reason;
+        if (reason == UART_FAULT) markUartFault();
+    }
     if (!CAPTURE || !started) Serial.printf("OBC FAULT %u\n", fault);
 }
 
@@ -58,8 +71,11 @@ static bool reserveSpace(uint32_t n) {
 static bool collect(uint8_t s, uint8_t c, uint32_t n, uint32_t &received) {
     received = 0;
     if (!n || n > UINT16_MAX || !reserveSpace(n)) return false;
+    // Announce a READ only after capacity has actually been reserved.
+    const bool ready = !workerFault.load();
+    if (ready) activity::post(s, c, activity::Phase::Read);
     // Never retry an ambiguous destructive transfer.
-    const bool ok = !workerFault.load() &&
+    const bool ok = ready &&
         (SIMULATED ? simulatedDataRequest(fifo, s, c, n) : spiReadPayload(fifo, s, c, n));
     if (!ok) {
         fifo.cancel();
@@ -89,6 +105,7 @@ static int checkBytes(const uint8_t *p, uint32_t count) {
             auto &pos = positions[checkSlave][checkChannel];
             const uint8_t expected = testByte(checkSlave, checkChannel, pos);
             if (expected != b) {
+                activity::post(checkSlave, checkChannel, activity::Phase::Failed);
                 Serial.printf("Mismatch S%u CH%u offset=%llu got=%02x expected=%02x\n",
                               checkSlave, checkChannel, pos, b, expected);
                 return -1;
@@ -106,28 +123,44 @@ static bool verifyQueued() {
     return !checkIndex;
 }
 
+// Mode B bypasses the scheduler. Observe only the diagnostic requests issued.
+static bool diagnosticStatus(uint8_t c, uint32_t &n) {
+    activity::post(0, c, activity::Phase::Poll);
+    const bool ok = readStatus(0, c, n);
+    activity::observed(0, c, ok, ok ? n : 0);
+    return ok;
+}
+
 static void diagnostic() {
     if (!Serial.available()) { delay(1); return; }
     const int key = Serial.read();
     if (key == 's') {
         for (uint8_t c = 0; c < 4; ++c) {
             uint32_t n;
-            if (!readStatus(0, c, n)) Serial.println("STATUS retries exhausted");
+            if (!diagnosticStatus(c, n)) Serial.println("STATUS retries exhausted");
         }
     } else if (key == 'i') {
-        Serial.println(probeWrongAddress() ? "Wrong ID ACK_INVALID PASS" : "Wrong ID FAIL");
+        activity::post(0, 2, activity::Phase::Poll);
+        const bool rejected = probeWrongAddress();
+        if (!rejected) activity::post(0, 2, activity::Phase::Failed);
+        Serial.println(rejected ? "Wrong ID ACK_INVALID PASS" : "Wrong ID FAIL");
     } else if (key >= '0' && key <= '3') {
         uint8_t c = key - '0';
         uint32_t n, received, remaining;
-        if (!readStatus(0, c, n)) { Serial.println("STATUS failed, no READ"); return; }
+        if (!diagnosticStatus(c, n)) { Serial.println("STATUS failed, no READ"); return; }
         if (!n) { Serial.println("Empty, no READ"); return; }
-        if (!collect(0, c, n, received)) return;
+        if (!collect(0, c, n, received)) {
+            activity::post(0, c, activity::Phase::Failed);
+            return;
+        }
         const bool match = verifyQueued();
-        const bool status = readStatus(0, c, remaining);
+        const bool status = diagnosticStatus(c, remaining);
         const bool drained = status && (!remaining || (n == UINT16_MAX && remaining == 1));
         Serial.printf("READ=%u pattern=%s post-READ=%s\n", unsigned(received),
                       match ? "PASS" : "FAIL", drained ? "PASS" : "FAIL");
+        activity::post(0, c, match && drained ? activity::Phase::Success : activity::Phase::Failed);
         if (!match || !drained) fail(VERIFY_FAULT);
+        else if (remaining) activity::observed(0, c, true, remaining);
     }
 }
 
@@ -191,8 +224,10 @@ static void handshake() {
 static void afterCapture() {
     if (reported || (fifo.occupancy() && !workerFault.load())) { delay(1); return; }
     if (!command("STATS")) { delay(1); return; }
-    if (uart_wait_tx_done(UART_NUM_0, pdMS_TO_TICKS(1000)) != ESP_OK || workerFault.load())
+    if (uart_wait_tx_done(UART_NUM_0, pdMS_TO_TICKS(1000)) != ESP_OK || workerFault.load()) {
         fault = UART_FAULT;
+        markUartFault();
+    }
     reported = true;
     Serial.printf("OBC DONE %c records=%llu payload=%llu heap=%u min_heap=%u peak=%u waits=%u stack=%u fault=%u\n",
                   PROFILE, records, payload, unsigned(ESP.getFreeHeap()), unsigned(ESP.getMinFreeHeap()),
@@ -217,6 +252,10 @@ void setup() {
         fail(TASK_INIT);
         return;
     }
+#if OBC_LEDS
+    // Allocate the FIFO and transport first. A display fault must not stop them.
+    if (!startDisplay()) Serial.println("LED display unavailable");
+#endif
     Serial.printf("fifo=%u heap=%u min_heap=%u\n", unsigned(FIFO_CAPACITY), unsigned(ESP.getFreeHeap()), unsigned(ESP.getMinFreeHeap()));
     if (OBC_MODE == MODE_B) Serial.println("s STATUS all, i wrong ID, 0..3 single READ and verify");
 }

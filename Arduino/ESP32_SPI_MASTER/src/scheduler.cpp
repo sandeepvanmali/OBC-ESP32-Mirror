@@ -1,5 +1,6 @@
 // GIGA scheduler. Keep platform I/O outside decisions and state transitions.
 #include "scheduler.h"
+#include "activity.h"
 
 ChannelStatus channels[NUM_SLAVES][CHANNELS_PER_SLAVE];
 TransferStats cycleStats;
@@ -47,6 +48,7 @@ void pollAllChannels()
 
             ch.previousValid = ch.statusValid;
 
+            activity::post(s, c, activity::Phase::Poll);
             ch.statusValid =
                 readStatus(s, c, occupancy);
 
@@ -62,6 +64,7 @@ void pollAllChannels()
                 ch.unchangedCycles = 0;
                 cycleFailed = true;
             }
+            activity::observed(s, c, ch.statusValid, occupancy);
         }
     }
 }
@@ -96,7 +99,7 @@ void evaluateScheduler()
                     ch.currentOccupancy;
 
                 ch.unchangedCycles = 0;
-
+                activity::post(s, c, activity::Phase::Normal);
                 continue;
             }
 
@@ -124,6 +127,7 @@ void evaluateScheduler()
 
                 ch.requestedBytes =
                     ch.currentOccupancy;
+                activity::post(s, c, activity::Phase::Residual);
             }
         }
     }
@@ -137,6 +141,7 @@ void executeScheduledTransfers() {
             uint32_t received = 0;
             bool success = readPayload(s, c, ch.requestedBytes, received)
                            && received == ch.requestedBytes;
+            activity::post(s, c, success ? activity::Phase::Success : activity::Phase::Failed);
             ch.unchangedCycles = 0;
             ch.readPending = ch.statusValid = ch.previousValid = false;
             ch.requestedBytes = 0;

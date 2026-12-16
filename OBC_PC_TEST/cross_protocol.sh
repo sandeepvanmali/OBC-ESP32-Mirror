@@ -15,9 +15,16 @@ cc11() { "${CC:-cc}" -std=c11 -Wall -Wextra -Werror "$@"; }
 cc11 -c "$src/channel_buffer.c" -o "$tmp/ring.o"
 cc11 -c "$src/spi_protocol.c" -o "$tmp/slave.o"
 # Both masters export the same symbols. Link them separately with the same slave.
-for master in "$giga" "$here/../Arduino/ESP32_SPI_MASTER/src"; do
-    echo "Checking $master against $src"
-    "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror -I"$master" -I"$src" \
+for profile in giga 0 1; do
+    if [ "$profile" = giga ]; then
+        master=$giga
+        flag=
+    else
+        master=$here/../Arduino/ESP32_SPI_MASTER/src
+        flag=-DOBC_LEDS=$profile
+    fi
+    echo "Checking $master $flag against $src"
+    "${CXX:-c++}" -std=c++17 -Wall -Wextra -Werror ${flag:+"$flag"} -I"$master" -I"$src" \
         -isystem "$1/OBC_PC_TEST" "$master/protocol.cpp" "$here/cross_protocol.cpp" \
         "$tmp/ring.o" "$tmp/slave.o" -o "$tmp/exchange"
     "$tmp/exchange"

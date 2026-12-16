@@ -1,5 +1,6 @@
 #include "master_fsm.h"
 #include "scheduler.h"
+#include "activity.h"
 
 static MasterState currentState = MasterState::IDLE;
 static uint32_t cycleNumber;
@@ -17,6 +18,7 @@ void runMasterFSM() {
     switch (currentState) {
         case MasterState::IDLE:
             ++cycleNumber;
+            activity::beginCycle();
             currentState = MasterState::POLL_STATUS;
             break;
         case MasterState::POLL_STATUS:
