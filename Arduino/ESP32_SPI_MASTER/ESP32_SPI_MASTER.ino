@@ -5,6 +5,7 @@
 #include "src/simulation.h"
 #include "esp32_io.h"
 #include "activity_rmt.h"
+#include "onboard_gpio.h"
 
 constexpr bool SIMULATED = OBC_MODE == MODE_A || OBC_MODE == MODE_D;
 constexpr bool CAPTURE = OBC_MODE == MODE_C || OBC_MODE == MODE_D;
@@ -21,7 +22,9 @@ static uint8_t checkSlave, checkChannel;
 static uint32_t checkIndex;
 
 static void markUartFault() {
-#if OBC_LEDS
+#if OBC_ONBOARD_LED
+    onboard::fault();
+#elif OBC_LEDS
     // UART failure concerns the entire active capture.
     for (uint8_t s = 0; s < ACTIVE; ++s)
         for (uint8_t c = 0; c < CHANNELS_PER_SLAVE; ++c)
@@ -32,7 +35,11 @@ static void markUartFault() {
 static void fail(Fault reason) {
     if (!fault) {
         fault = reason;
+#if OBC_ONBOARD_LED
+        onboard::fault();
+#else
         if (reason == UART_FAULT) markUartFault();
+#endif
     }
     if (!CAPTURE || !started) Serial.printf("OBC FAULT %u\n", fault);
 }
@@ -189,6 +196,9 @@ static void finishSimulationCycle() {
                   unsigned(cycleStats.bytes), match ? "PASS" : "FAIL", payload,
                   unsigned(ESP.getFreeHeap()), unsigned(ESP.getMinFreeHeap()), unsigned(fifo.peak()));
     if (!match || !simulateIncomingData()) fail(VERIFY_FAULT);
+#if OBC_ONBOARD_ADDRESS
+    if (!fault) onboard::showAddress(getCycleNumber());
+#endif
     delay(1000); // Original readable Mode A pacing only.
 }
 
@@ -238,7 +248,13 @@ void setup() {
     Serial.setTxBufferSize(0);
     Serial.begin(UART_BAUD, SERIAL_8N1);
     Serial.setDebugOutput(false);
+#if OBC_ONBOARD_LED
+    const bool indicator = onboard::start();
+#endif
     delay(350);
+#if OBC_ONBOARD_LED
+    if (!indicator) Serial.println("Onboard LED unavailable");
+#endif
     Serial.printf("OBC %c ESP32 cores=%u heap_before=%u\n", PROFILE, ESP.getChipCores(), unsigned(ESP.getFreeHeap()));
     auto *memory = static_cast<uint8_t *>(malloc(FIFO_CAPACITY));
     if (!memory) { fail(ALLOCATION); return; }
@@ -258,6 +274,9 @@ void setup() {
 #endif
     Serial.printf("fifo=%u heap=%u min_heap=%u\n", unsigned(FIFO_CAPACITY), unsigned(ESP.getFreeHeap()), unsigned(ESP.getMinFreeHeap()));
     if (OBC_MODE == MODE_B) Serial.println("s STATUS all, i wrong ID, 0..3 single READ and verify");
+#if OBC_ONBOARD_LED
+    onboard::ready();
+#endif
 }
 
 void loop() {
@@ -269,6 +288,9 @@ void loop() {
         if (!stopped && OBC_MODE == MODE_C && command("STOP")) stopped = true;
         if (stopped || fault) { afterCapture(); return; }
     }
+#if OBC_ONBOARD_ADDRESS
+    onboard::command();
+#endif
     runMasterFSM();
     switch (getMasterState()) {
         case MasterState::TRANSFER:

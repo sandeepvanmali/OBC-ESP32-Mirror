@@ -9,11 +9,13 @@ constexpr uint8_t pixel(uint8_t s, uint8_t c, bool snake = OBC_LED_SERPENTINE) {
     return 4 * s + (snake && (s & 1) ? 3 - c : c);
 }
 
-#if OBC_LEDS
-// Only the Arduino loop publishes. Only the display worker calls render().
+#if OBC_LEDS || OBC_ONBOARD_LED
+// The Arduino loop is the only event producer.
 void beginCycle();
 void post(uint8_t s, uint8_t c, Phase phase);
+#if OBC_LEDS
 void render(uint32_t now, uint8_t (&grb)[count * 3]);
+#endif
 #else
 inline void beginCycle() {}
 inline void post(uint8_t, uint8_t, Phase) {}

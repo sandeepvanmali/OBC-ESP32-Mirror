@@ -65,3 +65,21 @@ static_assert(OBC_LED_HZ >= 10 && OBC_LED_HZ <= 100);
 constexpr uint32_t LED_FRAME_MS = (1000 + OBC_LED_HZ - 1) / OBC_LED_HZ;
 static_assert(OBC_LED_EVENT_MS >= 4 * LED_FRAME_MS && OBC_LED_EVENT_MS <= 2000,
               "Choose at least four display frames per event, up to 2000 ms");
+
+// Optional single user LED on the ESP32 carrier. Never assume a generic pin.
+// Set OBC_ONBOARD_PIN explicitly for a confirmed board without LED_BUILTIN.
+#ifndef OBC_ONBOARD_LED
+#define OBC_ONBOARD_LED 0
+#endif
+#ifndef OBC_ONBOARD_ACTIVE_LOW
+#define OBC_ONBOARD_ACTIVE_LOW 0
+#endif
+#ifndef OBC_ONBOARD_ADDRESS
+#define OBC_ONBOARD_ADDRESS 0
+#endif
+static_assert(OBC_ONBOARD_LED == 0 || OBC_ONBOARD_LED == 1);
+static_assert(OBC_ONBOARD_ACTIVE_LOW == 0 || OBC_ONBOARD_ACTIVE_LOW == 1);
+static_assert(!(OBC_ONBOARD_LED && OBC_LEDS), "Choose only one indication device");
+static_assert(OBC_ONBOARD_ADDRESS == 0 ||
+              (OBC_ONBOARD_ADDRESS == 1 && OBC_ONBOARD_LED && OBC_MODE == MODE_A),
+              "Serial address demonstration requires the onboard LED in Mode A");

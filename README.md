@@ -6,9 +6,13 @@ A classic ESP32 runs the Arduino GIGA R1 master's compact protocol, channel sche
 
 [Measured results](docs/results.md) · [Source compatibility matrix](docs/compatibility.md) · [Wiring and hardware procedure](docs/wiring.md)
 
+## Onboard LED demonstration
+
+Use the **DOIT ESP32 DEVKIT V1** profile and its GPIO2 user LED. The [onboard guide](docs/onboard-led.md) shows the enable flags, pulse legend and Mode A Serial Monitor walkthrough. Send `7` with the address option enabled to identify a successful S1 CH3 transfer. Only the USB data cable is required. The indicator is off by default in source. The enabled Mode A build passed the five-cycle physical check and the S1 CH3 visual check.
+
 ## Optional 4 × 4 activity display
 
-The [LED guide](docs/led-display.md) covers GPIO33 wiring, mapping, colours, the paced Mode A walkthrough and memory results. The display defaults to **off**. The original [physical results](docs/results.md) apply to baseline `b59f7dd`. The LED feature has desktop and compile checks only.
+The [LED guide](docs/led-display.md) covers GPIO33 wiring, mapping, colours, the paced Mode A walkthrough and memory results. The display defaults to **off**. The original [physical results](docs/results.md) apply to baseline `b59f7dd`. The external matrix has desktop and compile checks only. Its driver is excluded from the onboard build.
 
 ## Choose a mode
 
