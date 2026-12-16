@@ -1,0 +1,38 @@
+#pragma once
+#include <stdint.h>
+
+// Select one profile here or pass -DOBC_MODE=1..4 via Arduino CLI.
+#define MODE_A 1
+#define MODE_B 2
+#define MODE_C 3
+#define MODE_D 4
+#ifndef OBC_MODE
+#define OBC_MODE MODE_A
+#endif
+#ifndef OBC_SLAVES
+#define OBC_SLAVES 1
+#endif
+#ifndef OBC_MISO_ISOLATED
+#define OBC_MISO_ISOLATED 0
+#endif
+static_assert(OBC_MODE >= MODE_A && OBC_MODE <= MODE_D, "Unknown mode");
+static_assert(OBC_SLAVES >= 1 && OBC_SLAVES <= 4, "Use 1 to 4 slaves");
+static_assert(OBC_MODE != MODE_C || OBC_SLAVES == 1 || OBC_MISO_ISOLATED == 1,
+              "First qualify single-board operation and isolate all MISO outputs");
+
+constexpr uint8_t NUM_SLAVES = 4;
+constexpr uint8_t CHANNELS_PER_SLAVE = 4;
+constexpr uint32_t CHANNEL_BUFFER_SIZE = 65536;
+constexpr uint32_t MIN_FLUSH_THRESHOLD = 128;
+constexpr uint8_t STALE_CYCLE_LIMIT = 3;
+
+constexpr uint32_t SPI_CLOCK_HZ = 1000000;
+constexpr uint32_t RESPONSE_WAIT_US = 50;
+constexpr uint32_t CS_SETUP_US = 50; // Both guards need measurement on the actual ELF.
+constexpr uint32_t CS_HIGH_US = 50;
+constexpr uint8_t MAX_ATTEMPTS = 3;
+constexpr uint32_t UART_BAUD = 115200;
+constexpr uint32_t FIFO_CAPACITY = 72u * 1024;
+static_assert(FIFO_CAPACITY >= 65535u + 3);
+constexpr uint32_t FIFO_WIRE_MS = (FIFO_CAPACITY * 10000u + UART_BAUD - 1) / UART_BAUD;
+constexpr uint32_t SPACE_WAIT_MS = FIFO_WIRE_MS * 2 + 1000;
