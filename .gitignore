@@ -2,5 +2,14 @@
 __pycache__/
 .venv/
 build/
+.build/
 captures/
 *.pyc
+*.o
+*.elf
+*.bin
+*.map
+*.vcd
+*.zip
+*.html
+*.wasm

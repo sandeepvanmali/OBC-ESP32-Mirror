@@ -1,0 +1,36 @@
+Compiling ESP32_Master_Without_LED · A
+Sketch uses 278536 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 23156 bytes (7%) of dynamic memory, leaving 304524 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Without_LED · B
+Sketch uses 280600 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 22964 bytes (7%) of dynamic memory, leaving 304716 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Without_LED · C
+Sketch uses 282804 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 22876 bytes (6%) of dynamic memory, leaving 304804 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Without_LED · D
+Sketch uses 280112 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 23068 bytes (7%) of dynamic memory, leaving 304612 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Onboard_LED · A
+Sketch uses 280388 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 23244 bytes (7%) of dynamic memory, leaving 304436 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Onboard_LED · B
+Sketch uses 281624 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 23012 bytes (7%) of dynamic memory, leaving 304668 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Onboard_LED · C
+Sketch uses 283948 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 22948 bytes (7%) of dynamic memory, leaving 304732 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_Onboard_LED · D
+Sketch uses 281436 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 23140 bytes (7%) of dynamic memory, leaving 304540 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_RGB_LED · A
+Sketch uses 296557 bytes (22%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 25652 bytes (7%) of dynamic memory, leaving 302028 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_RGB_LED · B
+Sketch uses 298665 bytes (22%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 25460 bytes (7%) of dynamic memory, leaving 302220 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_RGB_LED · C
+Sketch uses 300669 bytes (22%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 25388 bytes (7%) of dynamic memory, leaving 302292 bytes for local variables. Maximum is 327680 bytes.
+Compiling ESP32_Master_RGB_LED · D
+Sketch uses 297985 bytes (22%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 25580 bytes (7%) of dynamic memory, leaving 302100 bytes for local variables. Maximum is 327680 bytes.

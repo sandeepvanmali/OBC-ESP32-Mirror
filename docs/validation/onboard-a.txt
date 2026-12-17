@@ -1,0 +1,136 @@
+OBC A ESP32 cores=2 heap_before=330064
+fifo=73728 heap=252236 min_heap=225468
+Cycle 1
+S0 CH0 occupancy=528 equal=0 READ=528 NORMAL
+S0 CH1 occupancy=64 equal=1
+S0 CH2 occupancy=1024 equal=0 READ=1024 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S1 CH1 occupancy=85 equal=1
+S1 CH2 occupancy=32 equal=1
+S1 CH3 occupancy=410 equal=0 READ=410 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=96 equal=1
+S2 CH3 occupancy=2048 equal=0 READ=2048 NORMAL
+S3 CH0 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH1 occupancy=16 equal=1
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=120 equal=1
+Selected=7 requested=4906
+S0 CH0 received=528 SUCCESS
+S0 CH2 received=1024 SUCCESS
+S1 CH0 received=256 SUCCESS
+S1 CH3 received=410 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH3 received=2048 SUCCESS
+S3 CH0 received=512 SUCCESS
+Successful=7 failed=0 bytes=4906 pattern=PASS total=4906 heap=252236 min_heap=225468 peak=4927
+Cycle 2
+S0 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S0 CH1 occupancy=64 equal=2
+S0 CH2 occupancy=256 equal=0 READ=256 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=64 equal=1
+S1 CH1 occupancy=117 equal=1
+S1 CH2 occupancy=32 equal=2
+S1 CH3 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=112 equal=1
+S2 CH3 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S3 CH1 occupancy=16 equal=2
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=152 equal=0 READ=152 NORMAL
+Selected=7 requested=1560
+S0 CH0 received=128 SUCCESS
+S0 CH2 received=256 SUCCESS
+S1 CH3 received=128 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH3 received=512 SUCCESS
+S3 CH0 received=256 SUCCESS
+S3 CH3 received=152 SUCCESS
+Successful=7 failed=0 bytes=1560 pattern=PASS total=6466 heap=252236 min_heap=225468 peak=4927
+Cycle 3
+S0 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S0 CH1 occupancy=64 equal=3 READ=64 RESIDUAL
+S0 CH2 occupancy=256 equal=0 READ=256 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S1 CH1 occupancy=149 equal=0 READ=149 NORMAL
+S1 CH2 occupancy=32 equal=3 READ=32 RESIDUAL
+S1 CH3 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH3 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S3 CH1 occupancy=16 equal=3 READ=16 RESIDUAL
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=32 equal=1
+Selected=12 requested=1925
+S0 CH0 received=128 SUCCESS
+S0 CH1 received=64 SUCCESS
+S0 CH2 received=256 SUCCESS
+S1 CH0 received=128 SUCCESS
+S1 CH1 received=149 SUCCESS
+S1 CH2 received=32 SUCCESS
+S1 CH3 received=128 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH2 received=128 SUCCESS
+S2 CH3 received=512 SUCCESS
+S3 CH0 received=256 SUCCESS
+S3 CH1 received=16 SUCCESS
+Successful=12 failed=0 bytes=1925 pattern=PASS total=8391 heap=252236 min_heap=225468 peak=4927
+Cycle 4
+S0 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S0 CH1 occupancy=0 equal=0
+S0 CH2 occupancy=256 equal=0 READ=256 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=64 equal=1
+S1 CH1 occupancy=32 equal=1
+S1 CH2 occupancy=0 equal=0
+S1 CH3 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=16 equal=1
+S2 CH3 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S3 CH1 occupancy=0 equal=0
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=64 equal=1
+Selected=6 requested=1408
+S0 CH0 received=128 SUCCESS
+S0 CH2 received=256 SUCCESS
+S1 CH3 received=128 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH3 received=512 SUCCESS
+S3 CH0 received=256 SUCCESS
+Successful=6 failed=0 bytes=1408 pattern=PASS total=9799 heap=252236 min_heap=225468 peak=4927
+Cycle 5
+S0 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S0 CH1 occupancy=0 equal=0
+S0 CH2 occupancy=256 equal=0 READ=256 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S1 CH1 occupancy=64 equal=1
+S1 CH2 occupancy=0 equal=0
+S1 CH3 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=32 equal=1
+S2 CH3 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S3 CH1 occupancy=0 equal=0
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=96 equal=1
+Selected=7 requested=1536
+S0 CH0 received=128 SUCCESS
+S0 CH2 received=256 SUCCESS
+S1 CH0 received=128 SUCCESS
+S1 CH3 received=128 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH3 received=512 SUCCESS
+S3 CH0 received=256 SUCCESS
+Successful=7 failed=0 bytes=1536 pattern=PASS total=11335 heap=252236 min_heap=225468 peak=4927

@@ -1,0 +1,27 @@
+Cycle 6
+S0 CH0 occupancy=128 equal=0 READ=128 NORMAL
+S0 CH1 occupancy=0 equal=0
+S0 CH2 occupancy=256 equal=0 READ=256 NORMAL
+S0 CH3 occupancy=0 equal=0
+S1 CH0 occupancy=64 equal=1
+S1 CH1 occupancy=96 equal=1
+S1 CH2 occupancy=0 equal=0
+S1 CH3 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH0 occupancy=0 equal=0
+S2 CH1 occupancy=128 equal=0 READ=128 NORMAL
+S2 CH2 occupancy=48 equal=1
+S2 CH3 occupancy=512 equal=0 READ=512 NORMAL
+S3 CH0 occupancy=256 equal=0 READ=256 NORMAL
+S3 CH1 occupancy=0 equal=0
+S3 CH2 occupancy=0 equal=0
+S3 CH3 occupancy=128 equal=0 READ=128 NORMAL
+Selected=7 requested=1536
+S0 CH0 received=128 SUCCESS
+S0 CH2 received=256 SUCCESS
+S1 CH3 received=128 SUCCESS
+S2 CH1 received=128 SUCCESS
+S2 CH3 received=512 SUCCESS
+S3 CH0 received=256 SUCCESS
+S3 CH3 received=128 SUCCESS
+Successful=7 failed=0 bytes=1536 pattern=PASS total=12871 heap=252236 min_heap=225468 peak=4927
+LED cycle=6 S1 CH3 long=2 short=4

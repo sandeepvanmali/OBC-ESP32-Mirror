@@ -1,0 +1,44 @@
+PASS  Common firmware matches across all three sketches
+Regression for ESP32_Master_Without_LED
+PASS  FIFO capacity, cancellation, partial writes, stall, timer wrap and faults
+PASS  Two threads, 20000 records, 23532035 wire bytes
+PASS  SPI phases, 16 addresses, 11 occupancies, ring wrap and malformed replies
+PASS  FSM, full polling, ordered reads, residual resets and latched errors
+PASS  Mode A vs GIGA totals, 100 cycles, 716 records / 158791 payload bytes
+PASS  Modes A and D simulation, backpressure, 17 records / 148246 payload bytes
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.176s
+
+OK
+Regression for ESP32_Master_Onboard_LED
+PASS  FIFO capacity, cancellation, partial writes, stall, timer wrap and faults
+PASS  Two threads, 20000 records, 23532035 wire bytes
+PASS  SPI phases, 16 addresses, 11 occupancies, ring wrap and malformed replies
+PASS  FSM, full polling, ordered reads, residual resets and latched errors
+PASS  Mode A vs GIGA totals, 100 cycles, 716 records / 158791 payload bytes
+PASS  Modes A and D simulation, backpressure, 17 records / 148246 payload bytes
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.207s
+
+OK
+Regression for ESP32_Master_RGB_LED
+PASS  FIFO capacity, cancellation, partial writes, stall, timer wrap and faults
+PASS  Two threads, 20000 records, 23532035 wire bytes
+PASS  SPI phases, 16 addresses, 11 occupancies, ring wrap and malformed replies
+PASS  FSM, full polling, ordered reads, residual resets and latched errors
+PASS  Mode A vs GIGA totals, 100 cycles, 716 records / 158791 payload bytes
+PASS  Modes A and D simulation, backpressure, 17 records / 148246 payload bytes
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.280s
+
+OK
+PASS  Identical Mode D records across all three sketches
+PASS  Onboard FSM pulses, wrap, idle and failure, address demo=0
+PASS  LED demo=0 serpentine=0 brightness=32 event=160 ms
+PASS  LED demo=0 serpentine=1 brightness=47 event=265 ms
+PASS  Onboard FSM pulses, wrap, idle and failure, address demo=1
+PASS  LED demo=1 serpentine=0 brightness=32 event=160 ms
+PASS  LED demo=1 serpentine=1 brightness=47 event=265 ms

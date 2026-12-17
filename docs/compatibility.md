@@ -4,18 +4,19 @@
 
 | Role | Revision checked |
 |---|---|
-| [Arduino GIGA master](https://github.com/sandeepvanmali/OBC-Master-Controller/tree/181d4f8f5487e9376cda4b45fe34369b121f8060) | `181d4f8f5487e9376cda4b45fe34369b121f8060`, local main and remote HEAD. Baseline for the port. |
-| [Arty slave](https://github.com/VISHALN1509/major_slave/tree/9c58441161685ca151bf2cdaca14465ab2193fea) | `9c58441161685ca151bf2cdaca14465ab2193fea`, remote master and inspected checkout. |
-| Prior ESP32 experiment | [Local checkout](https://github.com/sandeepvanmali/OBC-ESP32-Master/tree/5dcaf33caf419e24fafbce55936f79900dcc6f47) `5dcaf33caf419e24fafbce55936f79900dcc6f47`. [Remote HEAD](https://github.com/sandeepvanmali/OBC-ESP32-Master/tree/c9f70c917df533f6109422df098582b471d6937e) `c9f70c917df533f6109422df098582b471d6937e`. Local README for context only. No source imported. |
+| [Arduino GIGA master](https://github.com/sandeepvanmali/OBC-Master-Controller/tree/181d4f8f5487e9376cda4b45fe34369b121f8060) | `181d4f8f5487e9376cda4b45fe34369b121f8060`, baseline for the port. |
+| [Arty slave](https://github.com/VISHALN1509/major_slave/tree/9c58441161685ca151bf2cdaca14465ab2193fea) | `9c58441161685ca151bf2cdaca14465ab2193fea`, inspected checkout. |
 
 GIGA paths below are under [Arduino/GIGA_SPI_MASTER_TEST](https://github.com/sandeepvanmali/OBC-Master-Controller/tree/181d4f8f5487e9376cda4b45fe34369b121f8060/Arduino/GIGA_SPI_MASTER_TEST). Slave paths are under [slave_coding/SLAVE_Application](https://github.com/VISHALN1509/major_slave/tree/9c58441161685ca151bf2cdaca14465ab2193fea/slave_coding/SLAVE_Application) unless stated otherwise. The audit covered the application, its protocol, hardware and timing documents, native tests, generated platform BSP, Vivado design, XSA and implementation reports. No slave changes are needed for the packet layout.
+
+The [ESP32 implementation](../Arduino/ESP32_Master_Without_LED/src/) is shared in source form by all three sketches. The [cross-protocol test](../tests/cross_protocol.cpp) links each codec with the pinned slave C sources on a desktop. It does not qualify the physical SPI bus.
 
 ## Compatibility matrix
 
 | Concern | GIGA reference | Arty implementation | Mirror decision or unresolved test |
 |---|---|---|---|
 | Packed byte | `protocol.cpp` encodes slave 7–6, channel 5–4, operation 3–2, flags 1–0 | `src/spi_protocol.h,c` decode the same fields. Only zero flags accepted. Reply uses locked ID and requested channel. | Preserve GIGA codec. Require exact header including flags, tightening GIGA's receive check. |
-| Commands and ACK | STATUS, READ, WRITE, CONTROL are 0,1,2,3. ACK OK, ERROR, BUSY, INVALID are 0,1,2,3. | Nonzero unavailable READ gives ERROR. Wrong ID, bad flags, zero length, unsupported opcode or bad request size gives INVALID. BUSY is defined but unused. | Issue only STATUS and READ. Reject every non-OK reply except the explicit negative probe. Drop unused WRITE helper separately from CRC modules. |
+| Commands and ACK | STATUS, READ, WRITE, CONTROL are 0,1,2,3. ACK OK, ERROR, BUSY, INVALID are 0,1,2,3. | Nonzero unavailable READ gives ERROR. Wrong ID, bad flags, zero length, unsupported opcode or bad request size gives INVALID. BUSY is defined but unused. | Issue only STATUS and READ. Reject every non-OK reply except the explicit negative probe. |
 | STATUS | `spi_transaction.cpp` sends 1, receives 3 bytes | `prepare_reply` reports min(used,65535) big endian, no reservation | Poll all active channels. Up to three attempts. A zero return at S0 CH0 alone could be a disconnected line. Test nonzero headers. |
 | READ | 3-byte request, 3-byte response header then exact N | `channel_buffer.c` and `spi_protocol.c` reserve 1–65535 available bytes. `channel_peek` starts at tail. | Pre-reserve N+3 in RAM. Preserve packed FPGA byte, exact big-endian length and order. Leave CS asserted across the header, payload and ring wrap. |
 | Full channel | 64 KiB physical capacity, uint16 wire fields | Unsigned head minus tail can reach 65536. Full channel drops new arrivals. | Read 65535. With no arrivals, poll the remaining byte three times before scheduling it. Never encode 65536 as zero. |

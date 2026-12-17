@@ -1,16 +1,37 @@
-# ESP32 mirror validation · 16 December 2026
+# Verification record
 
-**Physical ESP32 and USB-UART tests passed.** The two hardware tests used internal FPGA data. No physical FPGA, Arty return-path isolation or continuous OBC load was tested.
+**Scope** — The three independent sketches were compiled and tested on the desktop on 17 December 2026. Physical ESP32 results below come from earlier builds and saved USB captures. No new image was installed during reorganization. Neither the FPGA link nor the RGB panel has a physical pass.
 
-## Physical setup and uploads
+## Current Arduino builds
 
-The Mac identified a CP2102 USB-to-UART bridge, VID:PID 10C4:EA60, on `/dev/cu.usbserial-0001`. Before programming, esptool 5.3.1 identified a classic ESP32-D0WD-V3 revision 3.1, dual core at 240 MHz, 40 MHz crystal and 4 MB flash. The device identity matched between A and D. Esptool verified the four flash writes in each upload. Both uploads and the runtime serial connection used 115200 baud. D was the last firmware written.
+The [compiler log](validation/build.txt) covers 12 isolated builds using Arduino CLI 1.6.0, Espressif Arduino core 3.3.12 and `esp32:esp32:esp32doit-devkit-v1:UploadSpeed=115200`. Each pair is **flash / static RAM in bytes**. The build limits were 1,310,720 and 327,680 bytes. The FIFO allocation, task stacks and other dynamic memory are outside the static RAM column.
 
-The project sandbox could enumerate the port but could not set its baud rate. The project owner launched the prepared verification script in macOS Terminal. The physical measurements below come from the files it recorded. Each accepted session was checked again against the desktop data.
+| Sketch | A · default settings | B | C · one slave | D |
+|---|---:|---:|---:|---:|
+| Without LED | 278,536 / 23,156 | 280,600 / 22,964 | 282,804 / 22,876 | 280,112 / 23,068 |
+| Onboard LED | 280,388 / 23,244 | 281,624 / 23,012 | 283,948 / 22,948 | 281,436 / 23,140 |
+| RGB LED | 296,557 / 25,652 | 298,665 / 25,460 | 300,669 / 25,388 | 297,985 / 25,580 |
 
-The installed classic ESP32 board variant and GPIO capabilities agree with the proposed pin mapping. USB identification cannot establish the particular carrier's header wiring. Physical pin continuity and SPI signaling remain to be checked.
+Mode A uses the defaults committed in each sketch. B, C and D override only `OBC_MODE`. The onboard address command is enabled only for A. RGB uses live snapshots. See [build script](../tests/build.sh) and [reproduction instructions](../README.md).
 
-## Stage 4 · Mode A on the ESP32
+## Current desktop checks
+
+| Check | Observed result |
+|---|---|
+| [Regression suite](validation/regression.txt) | All three sketch profiles passed the scheduler, ring, error, backpressure and protocol suites and nine Python tests per profile. |
+| Mode A vs original GIGA | 100 cycles, 716 records and 158,791 verified payload bytes. GIGA reported 160,519 generated, 1,728 remaining at the sources, zero queued at the master and zero unaccounted bytes. |
+| Concurrent FIFO | Each profile passed 20,000 records and 23,532,035 wire bytes with short writes and ring wrap. |
+| Mode D | All profiles produced identical compact records, 17 records carrying 148,246 bytes. The receiver verified all 16 channel files and the CSV. |
+| Indications | Onboard commands disabled and enabled, all address codes, rollover, idle and fault behaviour. RGB live and paced, straight and serpentine, all 16 addresses, event queue and RMT symbols. |
+| [Cross-implementation suite](validation/cross.txt) | GIGA and each mirror codec linked separately to the slave C sources. Each passed 16 addresses × 11 occupancies and 80 malformed requests. The slave's native controller, SPI4 and input tests passed including all 16 transport masks. |
+
+The cross-check uses 0, 1, 63, 127, 128, 255, 256, 528, 10,240, 65,535 and 65,536 as **occupancies**. Direct READ accepts only 1–65,535. These tests exercise software models of peripheral behaviour. They cannot qualify pin timing, MISO isolation or throughput.
+
+## Earlier physical ESP32 tests
+
+On 16 December 2026 the baseline `b59f7dd` ran on a classic ESP32-D0WD-V3 revision 3.1 with 4 MB flash. The CP2102 USB bridge appeared as `/dev/cu.usbserial-0001` on the test Mac. All serial sessions used 115200 baud, 8N1. Modes A and D produced source data internally.
+
+### Mode A · original scheduler and onboard build
 
 | Cycle | Successful | Failed | Payload bytes | Cumulative bytes |
 |---:|---:|---:|---:|---:|
@@ -23,13 +44,13 @@ The installed classic ESP32 board variant and GPIO capabilities agree with the p
 
 All five cycles passed the on-board byte comparison. The physical serial log's ordered selections, requested lengths and normal/residual classifications matched the first five cycles of the original GIGA desktop executable. S0 CH1, S1 CH2 and S3 CH1 flushed 64, 32 and 16 bytes on observation 3. These IDs are zero-based.
 
-Free heap measured 330200 bytes before setup allocation and 252372 after initialization, a net decrease of 77828 bytes including the 73728-byte FIFO and other runtime costs. The reported minimum free heap was 225556 bytes. Peak committed FIFO occupancy was 4927 bytes.
+The [original Mode A capture](validation/baseline-a.txt) reported 330,200 bytes free before setup, 252,372 after initialization and 225,556 minimum. Peak committed FIFO usage was 4,927 bytes.
 
-The first monitor connection contained repeated line fragments and failed the consistency checks. It was excluded. The accepted log was captured after holding EN low via RTS, draining the serial input and starting from the boot banner.
+The subsequent [onboard capture](validation/onboard-a.txt) from the DOIT LED work recorded in `d139e30` produced the same 136 lines after normalizing heap values. Free heap was 252,236 bytes and minimum heap 225,468. In [cycle 6](validation/onboard-address.txt) the firmware reported `LED cycle=6 S1 CH3 long=2 short=4` and the board owner observed two long and four short flashes. Other codes were tested in software. See the [onboard guide](onboard-led.md).
 
-## Stage 5 · Mode D through the CP2102 and pyserial
+### Mode D · original USB-UART build
 
-The first D handshake encountered ESP32 boot text after READY. The receiver rejected the session with zero accepted records. A fresh reset and handshake succeeded. Only the completed session contributes to the totals. The channel data came from the internal simulation, while the FIFO, FreeRTOS worker, UART, USB bridge, serial port, pyserial receiver and disk files were real.
+Two completed captures, `20261216_193437` and `20261216_193635`, were separately checked using the receiver's `verify_saved` function. Reconstructing the records in CSV order from each capture produced an exact match with the 148,297-byte desktop reference. The following values describe one session. They are not added across runs.
 
 | Measurement | Observed |
 |---|---:|
@@ -46,44 +67,6 @@ The first D handshake encountered ESP32 boot text after READY. The receiver reje
 | Minimum unused worker stack | 3584 B |
 | Firmware fault code | 0 |
 
-| File group | CH1 | CH2 | CH3 | CH4 |
-|---|---:|---:|---:|---:|
-| S1 | 1 | 63 | 127 | 128 |
-| S2 | 255 | 256 | 528 | 10240 |
-| S3 | 65535 | 65536 | 129 | 257 |
-| S4 | 1024 | 7 | 4096 | 64 |
+See the [channel verification report](validation/baseline-d.md), [transfer log](validation/baseline-d.csv), [device counters](validation/baseline-d-stats.txt) and [file hashes](validation/baseline-d-sha256.txt). The 65,536-byte file `S3_CH2.bin` combines 65,535 bytes from record 7 with the final byte in record 17. The SHA-256 check was performed offline. No digest is transmitted in the packet.
 
-File IDs are one-based. `S3_CH2.bin` contains 65535 bytes followed by one residual byte, recorded at offsets 0 and 65535 in rows 7 and 17. The device and receiver totals agreed. Every saved byte matched the expected sequence. For zero-based slave s, channel c and channel byte offset p, the expected byte is the low eight bits of `p ^ (p >> 8) ^ (p >> 16) ^ (p >> 24) ^ (61*s + 17*c)`.
-
-The CSV was also used to reconstruct the full binary stream from the saved files. The reconstruction equaled the desktop C++ wire image byte for byte. Both had SHA-256 `ca97f5fdfebfb746629166e1a1eb82535963c8a5232ffa3733e7e160cb81c3c8`. This is an offline check, with no digest on the wire. CSV times are host observations subject to USB buffering. They cannot measure SPI timing or demonstrate sustained source throughput.
-
-## Stage 3 · desktop results
-
-- Production C++ and nine Python tests passed, including a second native build with AddressSanitizer and UndefinedBehaviorSanitizer. The two-thread stress test verified 20000 queued records and 23532035 bytes with short writes, zero returns and repeated ring wrap.
-- Compared 100 Mode A cycles against GIGA `OBC_PC_TEST/pc_main.cpp`. Both verified 716 records and 158791 payload bytes, with 4927 bytes peak master usage. GIGA reported 160519 generated, 1728 remaining on simulated slaves and zero unaccounted bytes.
-- Linked the original and mirror C++ codecs separately with the actual slave's C protocol and ring sources. Each passed 176 exchanges and 80 rejection cases. Sizes were 0, 1, 63, 127, 128, 255, 256, 528, 10240, 65535 and 65536 across all 16 addresses. Zero and 65536 are occupancy cases, never legal direct READ lengths.
-- The slave controller, modeled SPI4 and OBC tests passed, including all 16 transport masks, aborted and split frames, tail retention and maximum READ. The script uses the tracked BSP headers because the export directory named by the upstream PowerShell script is missing.
-- Verified one- and four-board scheduling, residual changes and resets, capacity before CS, malformed responses, UART stalls and time rollover. Compiling four-board C without the isolation declaration failed as intended.
-
-## ESP32 target builds
-
-Arduino CLI 1.6.0 and Arduino-ESP32 3.3.12, `esp32:esp32:esp32:UploadSpeed=115200`, warnings enabled. These are linker estimates. Runtime FIFO and task allocations are measured separately above.
-
-| Build | Program bytes | Static RAM bytes | Hardware run |
-|---|---:|---:|---|
-| A | 278504 | 23156 | Passed |
-| B, ID 0 | 280568 | 22964 | Pending FPGA |
-| C, one board | 282772 | 22876 | Pending FPGA |
-| C, four boards with isolation flag | 282772 | 22876 | Compile check only |
-| D | 280080 | 23068 | Passed |
-
-The following SHA-256 values identify the two uploaded application images, excluding bootloader and partitions.
-
-- A `5cf645a1b736684454a160969c6754ea2e3df9f85f58ab72b56cc13aef007fda`
-- D `0ac8cd9facf4b63457ffc40cfccb40d2ea86a38dbc26b7c5a673959321be6cfa`
-
-## Stages 6–8 still pending
-
-1. Use a single Arty to confirm pin routing, every STATUS and READ phase, post-READ commitment, zero dummy MOSI, actual setup and recovery bounds, preparation margin and behavior with concurrent traffic.
-2. Keep the four MISO outputs separate. The present design lacks a demonstrated deselect-controlled output enable. Qualify an approved isolated path and single-board operation before connecting multiple boards.
-3. Run reduced-rate sustained traffic and reconcile generated, received, remaining and dropped data, peak levels and timing. No full-rate or sustained performance claim follows from this finite test.
+The separate archive retains the raw binary channel files, previous images and incomplete attempts. An earlier incomplete console log and a rejected boot-text handshake are excluded from the totals. Host timestamps include USB buffering and do not measure SPI latency. Physical integration still requires [one-board qualification and isolated MISO testing](wiring.md).

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import serial
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "OBC_HOST_PC"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
 from serial_receiver import reset_board
 
 

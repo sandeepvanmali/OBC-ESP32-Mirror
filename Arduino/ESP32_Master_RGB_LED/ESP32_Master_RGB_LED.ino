@@ -1,11 +1,11 @@
 #include "src/config.h"
+#include "src/activity.h"
 #include "src/protocol.h"
 #include "src/master_fsm.h"
 #include "src/scheduler.h"
 #include "src/simulation.h"
 #include "esp32_io.h"
 #include "activity_rmt.h"
-#include "onboard_gpio.h"
 
 constexpr bool SIMULATED = OBC_MODE == MODE_A || OBC_MODE == MODE_D;
 constexpr bool CAPTURE = OBC_MODE == MODE_C || OBC_MODE == MODE_D;

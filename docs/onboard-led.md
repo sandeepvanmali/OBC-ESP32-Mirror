@@ -4,7 +4,7 @@ Use the board's programmable **GPIO2** LED and the USB data cable. The power lig
 
 ## Show it in Arduino Serial Monitor
 
-Use the Mode A build with both onboard flags enabled. If that image is already installed, leave it in place. An ordinary Arduino IDE Upload with the repository defaults turns the indicator off.
+Mode A in the onboard sketch enables both activity and address commands by default. If the correct firmware is installed, simply open Serial Monitor.
 
 1. Choose **Tools → Board → esp32 → DOIT ESP32 DEVKIT V1** and **Tools → Port → /dev/cu.usbserial-0001** on the test Mac. Open **Tools → Serial Monitor** at **115200 baud**, with **No line ending**. Close other serial clients.
 2. Press **EN** once. Show the solid startup light, then the first short STATUS pulse. Point to the 16 occupancy lines. They describe the snapshot taken before the READs.
@@ -43,25 +43,7 @@ The first group uses **slave ID + 1** long pulses of 280 ms. The second uses **c
 
 The carrier marking identifies a DOIT ESP32 DEVKIT V1. In Arduino-ESP32 3.3.12 [boards.txt](https://github.com/espressif/arduino-esp32/blob/3.3.12/boards.txt) selects `doitESP32devkitV1`. Its [pin definition](https://github.com/espressif/arduino-esp32/blob/3.3.12/variants/doitESP32devkitV1/pins_arduino.h#L6) defines `LED_BUILTIN` as **2**. This is independent of SCK/MISO/MOSI 18/19/23, CS 25/26/27/32 and UART0 1/3. The generic ESP32 Dev Module has no LED assignment. The CP2102 identifier alone does not identify the carrier.
 
-The flags in `Arduino/ESP32_SPI_MASTER/src/config.h` default to off. Use `OBC_ONBOARD_LED=1` for activity, and optionally `OBC_ONBOARD_ADDRESS=1` for Mode A commands. Leave `OBC_LEDS=0`. GPIO2 is driven active-high by default. Set `OBC_ONBOARD_ACTIVE_LOW=1` only for an inverted carrier. For the earlier generic board profile on this confirmed DOIT board, also pass `-DOBC_ONBOARD_PIN=2`.
-
-Compile the demonstration on the Mac without writing flash.
-
-```sh
-cd "$HOME/Documents/GitHub/OBC-ESP32-Mirror"
-CLI="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
-BOARD=esp32:esp32:esp32doit-devkit-v1:UploadSpeed=115200
-BUILD="$(mktemp -d)/onboard-a"
-"$CLI" compile -b "$BOARD" --warnings all --build-path "$BUILD" \
-  --build-property "compiler.cpp.extra_flags=-DOBC_MODE=MODE_A -DOBC_ONBOARD_LED=1 -DOBC_ONBOARD_ADDRESS=1" \
-  Arduino/ESP32_SPI_MASTER
-```
-
-For an approved installation only, confirm the device and close Serial Monitor before using the successful build from that same Terminal.
-
-```sh
-"$CLI" upload -b "$BOARD" -p /dev/cu.usbserial-0001 --input-dir "$BUILD" Arduino/ESP32_SPI_MASTER
-```
+The [onboard sketch](../Arduino/ESP32_Master_Onboard_LED/README.md) sets `OBC_ONBOARD_LED=1`, `OBC_ONBOARD_PIN=2` and `OBC_LEDS=0` in its [configuration](../Arduino/ESP32_Master_Onboard_LED/src/config.h). It enables `OBC_ONBOARD_ADDRESS` only in Mode A. The active-high setting matches the tested board. A carrier with an inverted LED would need `OBC_ONBOARD_ACTIVE_LOW=1`. See the [build instructions](../README.md) before changing the image.
 
 ## What drives the light
 
@@ -69,9 +51,9 @@ The actual master FSM and scheduler publish STATUS, selection, success and failu
 
 Only Mode A with the address option accepts the extra commands and prints the LED marker. The text is sent after cycle verification. C and D retain the compact binary format. The timer callback never logs. If the timer cannot be started, the sketch reports `Onboard LED unavailable` during startup and continues the master workload. If the user LED remains dark, check the startup message, board profile and enable flags before considering polarity.
 
-Run `sh OBC_PC_TEST/run.sh` to check the real scheduler, FIFO, SPI, receiver and software pulse timing. The cross-implementation suite uses the GIGA and slave source checkouts described in the repository README. The original physical evidence and source at `b59f7dd` remain separate from the new firmware.
+Run `sh tests/run.sh` to check the real scheduler, FIFO, SPI, receiver and software pulse timing. The cross-implementation suite uses the GIGA and slave source checkouts described in the repository README. The original physical evidence and source at `b59f7dd` remain separate from the new firmware.
 
-## Validation · 17 December 2026
+## Earlier physical validation · 17 December 2026
 
 **Physical Mode A on the identified DOIT board passed.** The upload helper checked the USB adapter, matched the original chip identity and verified the four flash writes. The first monitor capture lacked the cycle 2 label. It was retained and excluded. A fresh five-cycle capture after reset passed without another firmware write. All 136 serial lines matched the original Mode A reference apart from heap readings.
 
@@ -87,13 +69,4 @@ The physical run reported 252,236 bytes of free heap, minimum heap 225,468 and p
 
 The tested application image has SHA-256 `05ac1e06079efb27f4d2b876defd31040912eddaf5fe50174779b05896735b99`. With address commands it uses 280,388 bytes of flash and 23,244 bytes of static RAM, 1,852 and 88 bytes above the DOIT Mode A build with the indicator off.
 
-| DOIT profile | LED off flash / static RAM, bytes | Activity only flash / static RAM, bytes |
-|---|---:|---:|
-| A | 278,536 / 23,156 | 279,752 / 23,212 |
-| B | 280,600 / 22,964 | 281,624 / 23,012 |
-| C | 282,804 / 22,876 | 283,948 / 22,948 |
-| D | 280,112 / 23,068 | 281,436 / 23,140 |
-
-Eleven builds passed, covering the eight above, the DOIT address demonstration, the generic profile with explicit GPIO2 and address commands, and a compile-only four-slave C configuration. Multi-board MISO isolation is still required.
-
-Desktop checks passed for all 16 address patterns, rollover, idle and fault handling. A separate sketch harness reproduced the original Mode D capture's 148,297 wire bytes with the onboard LED off, on and during simulated timer failures. The physical D evidence belongs to the original firmware. Only the new Mode A image was installed.
+See the [original five cycles](validation/onboard-a.txt) and [address 7 marker](validation/onboard-address.txt). These runs preceded the three-folder split. The earlier desktop harness also reproduced all 148,297 Mode D wire bytes with the indicator off, on and during timer failure. See [validation results](results.md) for the current compile and software checks.
